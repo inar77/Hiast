@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {contextNodes,contexts,renderGrowth} from "./dist/growth-ui.js";
+import {defaultProfile,prepTask} from "./dist/knowledge.js";
+import {seed} from "./dist/seed.js";
+const now="2026-12-29";
+const d=seed();d.profile=defaultProfile();
+const e={id:"e",title:"Spotkanie z prezesem banku",area:"life",kind:"event",status:"open",fixed:"2026-12-31T14:00",due:"2026-12-31",priority:1,duration:30,note:"",moneyType:"none",amount:null};
+d.tasks=[e];assert.equal(contexts(d,now)[0].task.id,"e");
+let ns=contextNodes(d,e,now);assert.ok(ns.some(n=>n.concept.id==="compound"));
+const a=ns.find(n=>n.concept.id==="compound");d.tasks.push(prepTask(a,"prep"));
+ns=contextNodes(d,e,now);assert.equal(ns.filter(n=>n.concept.id==="compound").length,1);assert.equal(ns.find(n=>n.concept.id==="compound").state,"planned");
+d.tasks[1].status="done";ns=contextNodes(d,e,now);assert.equal(ns.find(n=>n.concept.id==="compound").state,"done");
+const state={tab:"map",contextId:"e",nodeKey:"e:compound",demo:null},html=renderGrowth({data:d,state,heading:(x)=>x,profileHTML:()=>"",libraryHTML:()=>"",now});
+assert.ok(html.includes("1 /"));assert.ok(html.includes("Powtórz lekcję"));
+const unknown={...e,id:"unknown",title:"abcxyz"};assert.equal(contextNodes(d,unknown,now,true).length,0);
+const empty=seed();empty.profile=defaultProfile();assert.ok(renderGrowth({data:empty,state:{tab:"map",contextId:"",nodeKey:"",demo:null},heading:x=>x,profileHTML:()=>"",libraryHTML:()=>"",now}).includes("Do czego chcesz się przygotować?"));
+console.log("PASS context list, graph states, no duplicate, completion, selected lesson, honest unknown and empty state");
