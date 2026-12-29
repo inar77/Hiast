@@ -1,0 +1,10 @@
+{
+  "name": "hiast",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node planner.test.mjs && node knowledge.test.mjs",
+    "start": "python3 -m http.server 8080 --directory dist"
+  }
+}
